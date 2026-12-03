@@ -1,23 +1,23 @@
-{# client/home.html — [CLIENT]  Trang chủ của KHÁCH: dòng "Welcome" + danh sách phòng đang mở bán
-   (do admin đăng, status = active). Bấm vào phòng để xem chi tiết và đặt. File MỚI. #}
 {% extends "client/layout.html" %}
-{% block title %}Welcome - ET E4 Hotel{% endblock %}
+{% block title %}Dai Bang Hotel | Find a room{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <h1>Welcome</h1>
+<section class="stay-hero" aria-labelledby="stay-title">
+  <div class="stay-hero-inner">
+    <p class="stay-intro">Welcome to Dai Bang Hotel</p>
+    <h1 id="stay-title">Find a room for your stay</h1>
+    <p>Choose your dates and explore our rooms.</p>
+    {% include "client/_search_form.html" %}
+  </div>
 </section>
 
-<section class="hotel-description">
-  {#
-    TODO: ĐIỀN MÔ TẢ KHÁCH SẠN Ở ĐÂY (bỏ comment và sửa nội dung):
-
-    <p>Giới thiệu ngắn về khách sạn (vị trí, phong cách, đối tượng khách).</p>
-  #}
-</section>
-
-<section class="page">
-  {% include "client/_search_form.html" %}
+<section class="page" aria-labelledby="rooms-title">
+  <div class="page-head">
+    <h2 id="rooms-title">Explore our rooms</h2>
+    {% if rooms %}
+      <a class="section-link" href="{{ url_for('customer.rooms') }}">View all rooms <span aria-hidden="true">→</span></a>
+    {% endif %}
+  </div>
 
   {% if rooms %}
     <div class="room-grid">
@@ -26,7 +26,7 @@
       {% endfor %}
     </div>
   {% else %}
-    <p>No rooms available right now.</p>
+    <p class="empty-note">No rooms available right now.</p>
   {% endif %}
 </section>
 {% endblock %}

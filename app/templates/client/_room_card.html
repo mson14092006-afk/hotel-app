@@ -1,8 +1,11 @@
 <a class="room-card" href="{{ url_for('customer.room_detail', room_id=room.id) }}">
-  <h2 class="room-card-name">{{ room.name }}</h2>
-  <hr style="width: 3rem; margin: 0.5rem 0 0.75rem; border: 0; border-top: 3px solid var(--accent);">
-  <p><strong>Quality:</strong> {{ room.quality_label }}</p>
-  <p><strong>Type:</strong> {{ room.type|capitalize }}</p>
-  <p><strong>Number of guests:</strong> {{ room.capacity }}</p>
-  <p class="room-card-price">{{ "{:,.0f}".format(room.price_per_night) }} VND / night</p>
+  <div class="room-card-body">
+    <p class="room-card-quality">{{ room.quality_label }}</p>
+    <h3 class="room-card-name">{{ room.name }}</h3>
+    <p class="room-card-meta">{{ room.type|capitalize }} · Up to {{ room.capacity }} guests</p>
+  </div>
+  <div class="room-card-footer">
+    <p class="room-card-price">{{ "{:,.0f}".format(room.price_per_night) }} VND <span>/ night</span></p>
+    <span class="room-card-action">View room <span aria-hidden="true">→</span></span>
+  </div>
 </a>

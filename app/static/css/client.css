@@ -1,45 +1,109 @@
-/* client.css — CSS riêng của giao diện client (tách khỏi style.css dùng chung).
-   Nạp từ templates/client/layout.html. */
-
-/* Thanh tìm kiếm phòng */
-.search-form {
+.hotel-client {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 1rem 1.5rem;
-  max-width: 900px;
-  margin: 1.5rem auto 0;
-  padding: 1.5rem;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.hotel-client main { flex: 1; }
+.hotel-footer {
+  padding-inline: max(1rem, calc((100% - var(--content-width)) / 2));
+  background: var(--surface);
+}
+
+.stay-hero {
+  padding: clamp(2.5rem, 8vw, 6rem) 1rem clamp(2.5rem, 6vw, 4.5rem);
+  color: #fff;
+  background: linear-gradient(105deg, rgba(10, 44, 48, .94), rgba(10, 44, 48, .68)),
+    #17494d url("../hotel-hero.jpg") center 54% / cover no-repeat;
+}
+
+.stay-hero-inner { max-width: var(--content-width); margin: 0 auto; }
+.stay-hero p { margin: .65rem 0 0; }
+.stay-hero .stay-intro { color: #cef4e9; font-weight: 700; margin: 0 0 .5rem; }
+
+.search-form {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: .75rem;
+  margin: 1.5rem 0 0;
+  padding: .9rem;
+  color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(12, 48, 50, .12);
 }
-.search-form .field { flex: 1 1 12rem; }
 
-.empty-note { margin-top: 2rem; }
+.search-form .field { min-width: 0; }
+.search-form :is(input, select, button) { min-height: 3rem; border-radius: 8px; }
+.search-form :is(input, select) { background: var(--page); border-width: 1px; }
 
-/* Lưới thẻ phòng (trang Khám phá) */
+.empty-note { margin-top: 1.25rem; color: var(--muted); }
+.section-link, .room-card-action { color: var(--accent); font-weight: 700; }
+
 .room-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: 1.5rem;
-  margin-top: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
 }
+
 .room-card {
-  display: block;
-  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0;
   color: inherit;
   text-decoration: none;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(12, 48, 50, .05);
 }
-.room-card:hover { border-color: var(--accent); }
-.room-card-name { font-size: 24px; margin-bottom: 0.5rem; }
-.room-card-price { font-weight: 700; color: var(--accent); }
 
-/* Trạng thái booking (trang My bookings) */
-.badge-pending { color: #6b4700; background: #fbebc8; }
-.badge-confirmed { color: #14573a; background: #ddf3e7; }
-.badge-cancelled { color: #3b4553; background: #e6e9ee; }
-.badge-completed { color: #1d3f73; background: #dbe7fb; }
+.room-card:hover { border-color: var(--accent); }
+.room-card:hover .room-card-action { text-decoration: underline; }
+.room-card-body { padding: 1.15rem; overflow-wrap: anywhere; }
+.room-card-body p, .room-card-footer p { margin: 0; }
+.room-card-quality { color: var(--accent); font-weight: 700; }
+.room-card-name { margin: .35rem 0; font-size: 24px; line-height: 1.2; }
+.room-card-meta, .room-card-price span { color: var(--muted); }
+.room-card-price { color: var(--accent); font-weight: 700; }
+.room-card-price span { font-weight: 400; }
+.room-card-footer { padding: .85rem 1.15rem; border-top: 1px solid var(--line); background: var(--page); }
+
+.hotel-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.hotel-client .flatpickr-day:is(.selected, .startRange, .endRange) {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.hotel-client .flatpickr-day.inRange {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+  box-shadow: -5px 0 0 var(--accent-soft), 5px 0 0 var(--accent-soft);
+}
+
+.room-details { margin-block: 1rem; }
+.room-details p { margin-block: .3rem; }
+
+@media (max-width: 950px) {
+  .search-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .search-form button { grid-column: 1 / -1; }
+}
+
+@media (max-width: 490px) {
+  .search-form { grid-template-columns: minmax(0, 1fr); }
+  .hotel-client .page { padding-inline: 1rem; }
+}

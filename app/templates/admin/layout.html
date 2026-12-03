@@ -8,15 +8,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {# admin/rooms.js cần token này để gọi API /api/rooms #}
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>{% block title %}Admin - ET E4 Hotel{% endblock %}</title>
+  <title>{% block title %}Admin - Dai Bang Hotel{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="{{ url_for('admin_home.index') }}">ET E4 Hotel</a>
+  <header class="site-header admin-header">
+    <a class="brand" href="{{ url_for('admin_home.index') }}">Dai Bang Hotel</a>
 
     <nav class="site-nav" aria-label="Admin">
       <a href="{{ url_for('admin_home.index') }}"

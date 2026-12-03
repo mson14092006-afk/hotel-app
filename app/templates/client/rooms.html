@@ -1,6 +1,6 @@
 {# client/rooms.html — [CLIENT] Trang "Khám phá": thanh tìm kiếm + các phòng còn trống (xem công khai, không cần đăng nhập).#}
 {% extends "client/layout.html" %}
-{% block title %}Rooms - ET E4 Hotel{% endblock %}
+{% block title %}Rooms - Dai Bang Hotel{% endblock %}
 
 {% block content %}
 <section class="page">
@@ -14,9 +14,9 @@
       {% endfor %}
     </div>
   {% elif form and (form.get('quality') or form.get('type') or form.get('check_in') or form.get('check_out')) %}
-    <p>No rooms match your search. Try a different room type or different dates.</p>
+    <p class="empty-note">No rooms match your search. Try a different room type or different dates.</p>
   {% else %}
-    <p>No rooms available right now.</p>
+    <p class="empty-note">No rooms available right now.</p>
   {% endif %}
 </section>
 {% endblock %}

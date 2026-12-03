@@ -1,25 +1,14 @@
 {% extends "admin/layout.html" %}
-{% block title %}Dashboard - ET E4 Hotel{% endblock %}
+{% block title %}Dashboard - Dai Bang Hotel{% endblock %}
 
 {% block content %}
-<style>
-  .request { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0.75rem 1rem; margin-bottom: 1rem; }
-  .request summary { cursor: pointer; }
-  .request summary span { display: block; }
-  .request-detail { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--line); }
-  .request-detail p { margin: 0.25rem 0; }
-  .request-actions { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
-  .request-actions form { margin: 0; }
-  .btn-outline-red { background: #fff; color: #b42318; border: 2px solid #b42318; border-radius: 6px; padding: 0.3rem 1rem; font-weight: 700; cursor: pointer; }
-  .btn-outline-red:hover:not(:disabled) { background: #fdecea; }
-  .btn-outline-red:disabled { opacity: 0.5; cursor: not-allowed; }
-</style>
-
 <section class="page">
-  <h1>Dashboard</h1>
-  <p><a class="btn btn-primary" href="{{ url_for('admin_rooms.index') }}">Edit room &rarr;</a></p>
+  <div class="page-head">
+    <h1>Dashboard</h1>
+    <a class="btn btn-primary" href="{{ url_for('admin_rooms.index') }}">Edit room &rarr;</a>
+  </div>
 
-  <h2>Booking requests</h2>
+  <h2 class="booking-requests">Booking requests</h2>
   {% if bookings %}
     {% for booking in bookings %}
       <details class="request">
@@ -35,16 +24,16 @@
           <p><strong>Total:</strong> {{ "{:,.0f}".format(booking.total_price) }} VND</p>
           <p><strong>Account:</strong> {{ booking.user.username }}</p>
           <p><strong>Status:</strong> <span class="badge badge-{{ booking.status }}">{{ booking.status|capitalize }}</span></p>
-          <p style="white-space: pre-line;"><strong>Special requests:</strong> {{ booking.special_requests or "None" }}</p>
+          <p class="request-notes"><strong>Special requests:</strong> {{ booking.special_requests or "None" }}</p>
 
           <div class="request-actions">
             <form method="post" action="{{ url_for('admin_home.confirm_booking', booking_id=booking.id) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn-outline-red" type="submit" {% if booking.status == 'confirmed' %}disabled{% endif %}>Confirm</button>
+              <button class="btn btn-primary" type="submit" {% if booking.status == 'confirmed' %}disabled{% endif %}>Confirm</button>
             </form>
             <form method="post" action="{{ url_for('admin_home.cancel_booking', booking_id=booking.id) }}">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn-outline-red" type="submit">Cancel</button>
+              <button class="btn btn-danger" type="submit">Cancel</button>
             </form>
           </div>
         </div>
