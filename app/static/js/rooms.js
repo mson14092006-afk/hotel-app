@@ -149,12 +149,13 @@
 
   function openDialog(room) {
     editingId = room ? room.id : null;
-    els.dialogTitle.textContent = room ? "Edit room" : "Add room";
+    els.dialogTitle.textContent = room ? `Edit room ${room.name}` : "Add room";
     els.form.reset();
     clearErrors();
 
     if (room) {
       const f = els.form.elements;
+      f["name"].value = room.name;
       f["quality"].value = room.quality;  
       f["type"].value = room.type;
       f["status"].value = room.status;
@@ -163,7 +164,7 @@
       f["description"].value = room.description || "";
     }
     els.dialog.showModal();
-    els.form.elements["quality"].focus();  
+    els.form.elements["name"].focus();
   }
 
   function showFormErrors(error) {
@@ -182,6 +183,7 @@
 
     const f = els.form.elements;
     const payload = {
+      name: f["name"].value,
       quality: f["quality"].value,  
       type: f["type"].value,
       status: f["status"].value,

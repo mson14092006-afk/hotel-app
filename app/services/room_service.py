@@ -1,4 +1,5 @@
 """services/room_service.py — Business logic cho Room: validate + CRUD."""
+import re
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from sqlalchemy.exc import IntegrityError
@@ -11,7 +12,6 @@ from app.models.room import (
     STATUS_ACTIVE,
     TYPE_CAPACITY,
     Room,
-    room_code,
 )
 from app.services.errors import ConflictError, NotFoundError, ValidationError
 
@@ -67,7 +67,7 @@ def _parse_price(payload: dict, errors: dict):
 def validate_room_payload(payload, default_status: str = STATUS_ACTIVE) -> dict:
     """Kiểm tra + làm sạch dữ liệu phòng. Trả dict sạch hoặc raise ValidationError.
 
-    Chỉ lấy các field nằm trong whitelist (bỏ qua `id`, `name`, `capacity` và field lạ)
+    Chỉ lấy các field nằm trong whitelist (bỏ qua `id`, `capacity` và field lạ)
     để client không ghi đè được thứ nó không được phép.
     """
     if not isinstance(payload, dict):
@@ -75,6 +75,14 @@ def validate_room_payload(payload, default_status: str = STATUS_ACTIVE) -> dict:
 
     errors: dict[str, str] = {}
     clean: dict = {}
+
+    number = payload.get("name")
+    if type(number) is int:
+        number = str(number)
+    if isinstance(number, str) and re.fullmatch(r"[1-9][0-9]{2}", number.strip()):
+        clean["name"] = number.strip()
+    else:
+        errors["name"] = "Enter a room number from 100 to 999."
 
     # quality: A (VIP) | B (Standard)
     quality = payload.get("quality")
@@ -89,11 +97,7 @@ def validate_room_payload(payload, default_status: str = STATUS_ACTIVE) -> dict:
         errors["type"] = "Type must be one of: " + ", ".join(ROOM_TYPES) + "."
     else:
         clean["type"] = room_type
-
-    # name và capacity KHÔNG nhận từ client: sinh từ quality + type (A1, B4, ...)
-    if "quality" in clean and "type" in clean:
-        clean["name"] = room_code(clean["quality"], clean["type"])
-        clean["capacity"] = TYPE_CAPACITY[clean["type"]]
+        clean["capacity"] = TYPE_CAPACITY[room_type]
 
     # total_units, price_per_night
     units = _parse_int(payload, "total_units", "Total units", UNITS_MAX, errors)
@@ -196,12 +200,7 @@ def delete_room(room_id: int) -> None:
 
 
 def _commit() -> None:
-    """Commit; dịch lỗi trùng hạng phòng của DB thành ConflictError thân thiện.
-
-    Tên phòng sinh từ quality + type nên "trùng tên" nghĩa là hạng phòng đó đã tồn tại.
-    Dựa vào UNIQUE constraint ở DB (thay vì check-rồi-insert) nên không bị race
-    condition khi hai admin tạo cùng hạng một lúc.
-    """
+    """Dịch lỗi ràng buộc DB thành thông báo phù hợp."""
     try:
         db.session.commit()
     except IntegrityError as exc:
@@ -209,8 +208,8 @@ def _commit() -> None:
         message = str(exc.orig)
         if "uq_rooms_name" in message or "rooms.name" in message:
             raise ConflictError(
-                "This quality + type combination already exists. Edit the existing room instead.",
-                field="type",
+                "This room number is already in use.",
+                field="name",
             ) from exc
         if "foreign key" in message.lower():
             # Xoá phòng đã có booking: DB chặn (ON DELETE RESTRICT) để không mất lịch sử đặt phòng.

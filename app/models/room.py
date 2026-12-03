@@ -10,7 +10,7 @@ QUALITY_STANDARD = "B"
 ROOM_QUALITIES = (QUALITY_VIP, QUALITY_STANDARD)
 QUALITY_LABELS = {QUALITY_VIP: "VIP", QUALITY_STANDARD: "Standard"}
  
-# Loại phòng -> số khách tối đa (cũng là chữ số trong tên phòng: A1, B2, B4...)
+# Loại phòng -> số khách tối đa.
 TYPE_CAPACITY = {"single": 1, "double": 2, "family": 4}
 ROOM_TYPES = tuple(TYPE_CAPACITY)
  
@@ -20,16 +20,11 @@ STATUS_INACTIVE = "inactive"        # ẩn khỏi khách
 ROOM_STATUSES = (STATUS_ACTIVE, STATUS_MAINTENANCE, STATUS_INACTIVE)
  
  
-def room_code(quality: str, room_type: str) -> str:
-    """Tên phòng sinh từ chất lượng + loại: ("A", "single") -> "A1", ("B", "family") -> "B4"."""
-    return f"{quality}{TYPE_CAPACITY[room_type]}"
- 
- 
 class Room(db.Model):
     __tablename__ = "rooms"
  
     id = db.Column(db.Integer, primary_key=True)
-    # Sinh tự động từ quality + type (xem room_code) — không nhập tay.
+    # Số phòng do admin nhập. Giữ khóa name trong API và cột hiện có.
     name = db.Column(db.String(120), nullable=False, unique=True)
     quality = db.Column(db.String(1), nullable=False)    # "A" (VIP) | "B" (Standard)
     type = db.Column(db.String(30), nullable=False)      # single | double | family
@@ -44,6 +39,12 @@ class Room(db.Model):
  
     # Lớp bảo vệ cuối cùng ở DB: dù code có bug cũng không lưu được dữ liệu vô lý.
     __table_args__ = (
+        db.CheckConstraint(
+            "length(name) = 3 AND substr(name, 1, 1) BETWEEN '1' AND '9' "
+            "AND substr(name, 2, 1) BETWEEN '0' AND '9' "
+            "AND substr(name, 3, 1) BETWEEN '0' AND '9'",
+            name="number_valid",
+        ),
         db.CheckConstraint(
             "quality IN (" + ", ".join(f"'{q}'" for q in ROOM_QUALITIES) + ")",
             name="quality_valid",

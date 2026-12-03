@@ -31,7 +31,7 @@ CONTACT = {"customer_name": "Nguyen Van A", "phone": "0912 345 678"}
 def _make_room(app, **overrides):
     with app.app_context():
         room = Room(
-            name=overrides.get("name", "B2"),
+            name=overrides.get("name", "201"),
             quality="B",
             type="double",
             capacity=2,
@@ -48,7 +48,7 @@ def test_rooms_page_lists_active_rooms(app, client):
     _make_room(app)
     response = client.get("/rooms")
     assert response.status_code == 200
-    assert b"B2" in response.data
+    assert b"201" in response.data
 
 
 def test_room_detail_prompts_login_when_anonymous(client, app):
@@ -170,7 +170,7 @@ def test_my_bookings_lists_only_own_bookings(customer_client, app):
     })
     response = customer_client.get("/my-bookings")
     assert response.status_code == 200
-    assert b"B2" in response.data
+    assert b"201" in response.data
 
 
 def test_cancel_booking(customer_client, app):
@@ -236,7 +236,7 @@ def test_admin_dashboard_lists_requests(admin_client, customer_client, app):
     response = admin_client.get("/admin")
     assert response.status_code == 200
     assert b"Dashboard" in response.data
-    assert b"Room name:" in response.data and b"Nguyen Van A" in response.data
+    assert b"Room number:" in response.data and b"Nguyen Van A" in response.data
     assert b"0912345678" in response.data
 
 
@@ -264,16 +264,16 @@ def test_customer_cannot_use_admin_booking_actions(customer_client):
 
 
 def test_search_rooms_by_type_and_dates(client, app):
-    _make_room(app)  # B2, 1 unit, loại double
-    assert b"B2" in client.get("/rooms").data
-    assert b"B2" in client.get("/rooms?type=double").data
-    assert b"B2" not in client.get("/rooms?type=family").data
-    assert b"B2" in client.get(f"/rooms?type=double&check_in={TOMORROW}&check_out={IN_3_DAYS}").data
+    _make_room(app)  # 201, 1 unit, loại double
+    assert b"201" in client.get("/rooms").data
+    assert b"201" in client.get("/rooms?type=double").data
+    assert b"201" not in client.get("/rooms?type=family").data
+    assert b"201" in client.get(f"/rooms?type=double&check_in={TOMORROW}&check_out={IN_3_DAYS}").data
     assert b"check_out is required" in client.get(f"/rooms?check_in={TOMORROW}").data
 
 
 def test_search_rooms_by_quality(client, app):
-    _make_room(app)  # B2 = Standard
-    assert b"B2" in client.get("/rooms?quality=B").data
-    assert b"B2" not in client.get("/rooms?quality=A").data
+    _make_room(app)  # 201 = Standard
+    assert b"201" in client.get("/rooms?quality=B").data
+    assert b"201" not in client.get("/rooms?quality=A").data
     assert b"Unknown quality" in client.get("/rooms?quality=Z").data

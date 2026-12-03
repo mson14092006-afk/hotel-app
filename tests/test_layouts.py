@@ -23,7 +23,7 @@ def _html(response):
 
 def test_anonymous_sees_client_navbar(client):
     html = _html(client.get("/"))
-    assert "ET E4 Hotel" in html
+    assert "Dai Bang Hotel" in html
     assert ">Home<" in html
     assert "Khám phá" in html
     assert "Login" in html

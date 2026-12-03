@@ -8,14 +8,15 @@ from app.models.user import ROLE_ADMIN, ROLE_CUSTOMER, User
 
 
 @pytest.fixture(autouse=True)
-def fake_smtp(monkeypatch):
-    """Test không bao giờ gửi mail thật: thay _send_smtp bằng hàm ghi nội dung mail vào MAIL_OUTBOX_FILE."""
+def capture_console_mail(monkeypatch):
+    """Ghi email từ backend console vào outbox riêng của từng test."""
 
     def fake_send(to_email, subject, body):
         with open(current_app.config["MAIL_OUTBOX_FILE"], "a", encoding="utf-8") as outbox:
             outbox.write(f"[TEST MAIL] To: {to_email} | Subject: {subject}\n{body}\n")
+        return True
 
-    monkeypatch.setattr("app.services.mail_service._send_smtp", fake_send)
+    monkeypatch.setattr("app.services.mail_service._send_console", fake_send)
 
 
 @pytest.fixture()

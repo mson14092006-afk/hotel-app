@@ -53,13 +53,9 @@ def login():
 
         session.clear()  # tránh session fixation
         session["user_id"] = user.id
-        if next_url:
-            return redirect(next_url)
-        
-        # admin vào thẳng "Hello Admin" (/admin)
         if user.is_admin:
             return redirect(url_for("admin_home.index"))
-        return redirect(url_for("admin_rooms.index" if user.is_admin else "main.home"))
+        return redirect(next_url or url_for("main.home"))
 
     return render_template("login.html", next_url=next_url)
 

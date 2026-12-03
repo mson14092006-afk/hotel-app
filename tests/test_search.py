@@ -59,14 +59,14 @@ def _book(app, room_id, check_in, check_out, status="confirmed"):
 
 
 def test_kham_pha_lists_only_active_rooms(client, app):
-    _add_room(app, "Visible Room")
-    _add_room(app, "Hidden Room", status="inactive")
+    _add_room(app, "101")
+    _add_room(app, "102", status="inactive")
     response = client.get("/rooms")
     html = _html(response)
     assert response.status_code == 200
     assert "Khám phá" in html
-    assert "Visible Room" in html
-    assert "Hidden Room" not in html
+    assert "Room 101" in html
+    assert "Room 102" not in html
 
 
 def test_search_bar_offers_all_room_types(client):
@@ -76,39 +76,39 @@ def test_search_bar_offers_all_room_types(client):
 
 
 def test_search_filters_by_type(client, app):
-    _add_room(app, "B2", "double")
-    _add_room(app, "A4", "family")
+    _add_room(app, "201", "double")
+    _add_room(app, "401", "family")
 
     html = _html(client.get("/rooms?type=family"))
-    assert ">A4<" in html
-    assert ">B2<" not in html
+    assert ">Room 401<" in html
+    assert ">Room 201<" not in html
 
     html = _html(client.get("/rooms?type=double"))
-    assert ">B2<" in html
-    assert ">A4<" not in html
+    assert ">Room 201<" in html
+    assert ">Room 401<" not in html
 
 
 def test_search_excludes_room_with_no_unit_left_for_dates(client, app):
-    only_one = _add_room(app, "Only One", total_units=1)
-    has_spare = _add_room(app, "Has Spare", total_units=2)
+    only_one = _add_room(app, "103", total_units=1)
+    has_spare = _add_room(app, "104", total_units=2)
     _make_user("guest", ROLE_CUSTOMER)
     _book(app, only_one, D(2), D(4))
     _book(app, has_spare, D(2), D(4))
 
     overlapping = _html(client.get(f"/rooms?check_in={D(3)}&check_out={D(5)}"))
-    assert "Only One" not in overlapping   # hết unit trong khoảng ngày
-    assert "Has Spare" in overlapping      # còn 1 unit trống
+    assert "Room 103" not in overlapping   # hết unit trong khoảng ngày
+    assert "Room 104" in overlapping      # còn 1 unit trống
 
     # check-in trùng ngày check-out của booking cũ -> không giao nhau -> phòng vẫn trống
     adjacent = _html(client.get(f"/rooms?check_in={D(4)}&check_out={D(6)}"))
-    assert "Only One" in adjacent
+    assert "Room 103" in adjacent
 
 
 def test_cancelled_booking_does_not_block_search(client, app):
-    room_id = _add_room(app, "Was Booked", total_units=1)
+    room_id = _add_room(app, "105", total_units=1)
     _make_user("guest", ROLE_CUSTOMER)
     _book(app, room_id, D(2), D(4), status="cancelled")
-    assert "Was Booked" in _html(client.get(f"/rooms?check_in={D(2)}&check_out={D(4)}"))
+    assert "Room 105" in _html(client.get(f"/rooms?check_in={D(2)}&check_out={D(4)}"))
 
 
 def test_search_needs_both_dates(client):
@@ -129,12 +129,12 @@ def test_search_rejects_unknown_room_type(client):
 
 
 def test_no_match_shows_message(client, app):
-    _add_room(app, "B2", "double")
+    _add_room(app, "201", "double")
     assert "No rooms match your search" in _html(client.get("/rooms?type=family"))
 
 
 def test_room_detail_prefills_searched_dates(customer_client, app):
-    room_id = _add_room(app, "Prefill Room")
+    room_id = _add_room(app, "106")
     html = _html(customer_client.get(f"/rooms/{room_id}?check_in={D(2)}&check_out={D(4)}"))
 
     def dmy(iso):

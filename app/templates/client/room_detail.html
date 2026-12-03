@@ -1,15 +1,16 @@
 {# client/room_detail.html — [CLIENT]  Chi tiết 1 phòng + form đặt phòng (cần đăng nhập mới đặt được). #}
 {% extends "client/layout.html" %}
-{% block title %}{{ room.name }} - ET E4 Hotel{% endblock %}
+{% block title %}Room {{ room.name }} - Dai Bang Hotel{% endblock %}
 
 {% block content %}
-<section class="page page-narrow">
-  <h1>{{ room.name }}</h1>
-  <hr style="width: 3rem; margin: 0.5rem 0 0.75rem; border: 0; border-top: 3px solid var(--accent);">
-  <p><strong>Quality:</strong> {{ room.quality_label }}</p>
-  <p><strong>Type:</strong> {{ room.type|capitalize }}</p>
-  <p><strong>Number of guests:</strong> {{ room.capacity }}</p>
-  <p class="room-card-price">{{ "{:,.0f}".format(room.price_per_night) }} VND / night</p>
+<section class="page page-narrow page-panel">
+  <h1>Room {{ room.name }}</h1>
+  <div class="room-details">
+    <p><strong>Quality:</strong> {{ room.quality_label }}</p>
+    <p><strong>Type:</strong> {{ room.type|capitalize }}</p>
+    <p><strong>Number of guests:</strong> {{ room.capacity }}</p>
+    <p class="room-card-price">{{ "{:,.0f}".format(room.price_per_night) }} VND / night</p>
+  </div>
   {% if room.description %}<p>{{ room.description }}</p>{% endif %}
 
   {% if current_user %}
@@ -69,8 +70,8 @@
   } catch (e) { /* không lấy được lịch: server vẫn kiểm tra lại khi gửi form */ }
 
   const blocked = new Set(disabled.map((d) => flatpickr.formatDate(d, "Y-m-d")));
-  const warn = (text) => { hint.textContent = text; hint.style.color = "#b42318"; };
-  const reset = () => { hint.textContent = defaultHint; hint.style.color = ""; };
+  const warn = (text) => { hint.textContent = text; hint.classList.add("field-warning"); };
+  const reset = () => { hint.textContent = defaultHint; hint.classList.remove("field-warning"); };
 
   const picker = flatpickr(input, {
     mode: "range",
