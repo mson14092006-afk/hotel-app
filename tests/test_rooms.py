@@ -1,7 +1,7 @@
 """test_rooms.py — Test Room CRUD (API + phân quyền + đăng nhập)."""
 
-# Admin chỉ gửi quality + type; name (A1, B2...) và capacity được server sinh ra.  # <== MỚI SỬA
 VALID = {
+    "name": "201",
     "quality": "B",  
     "type": "double",  
     "total_units": 5,
@@ -55,18 +55,20 @@ def test_create_room(admin_client):
     assert body["id"] == 1
     assert body["price_per_night"] == "1200000.00"
     assert body["status"] == "active"
-    # B (Standard) + double (2 người) -> tên B2, sức chứa 2  
-    assert body["name"] == "B2"  # <== MỚI SỬA
+    assert body["name"] == "201"
     assert body["capacity"] == 2  # <== MỚI SỬA
     assert body["quality_label"] == "Standard"  
 
 
-def test_name_and_capacity_are_generated_not_taken_from_client(admin_client):  
-    body = create(admin_client, quality="A", type="family", name="Hacked", capacity=99).get_json() 
-    assert body["name"] == "A4"  
-    assert body["capacity"] == 4  
-    assert create(admin_client, quality="A", type="single").get_json()["name"] == "A1" 
-    assert create(admin_client, quality="B", type="single").get_json()["name"] == "B1"  
+def test_room_number_is_independent_of_quality_and_type(admin_client):
+    body = create(admin_client, quality="A", type="family", name=100, capacity=99).get_json()
+    assert body["name"] == "100"
+    assert body["capacity"] == 4
+    assert create(admin_client, quality="A", type="family", name="999").status_code == 201
+    for value in (99, 1000, True, 101.5, "A1", "010", "١٠١"):
+        response = create(admin_client, name=value)
+        assert response.status_code == 422
+        assert "name" in response.get_json()["fields"]
 
 def test_create_defaults_status_and_nulls_blank_description(admin_client):
     payload = {k: v for k, v in VALID.items() if k != "status"}
@@ -84,7 +86,7 @@ def test_create_validation_errors(admin_client):
     )
     assert response.status_code == 422
     fields = response.get_json()["fields"]
-    assert set(fields) == {"quality", "type", "total_units", "price_per_night", "status"} 
+    assert set(fields) == {"name", "quality", "type", "total_units", "price_per_night", "status"}
 
 
 def test_create_rejects_bad_types(admin_client):
@@ -96,21 +98,21 @@ def test_create_rejects_bad_types(admin_client):
     assert admin_client.post("/api/rooms", data="not json").status_code == 422
 
 
-def test_create_duplicate_room_class(admin_client): 
+def test_create_duplicate_room_number(admin_client):
     assert create(admin_client).status_code == 201
-    response = create(admin_client)  # cùng quality + type -> cùng tên B2  
+    response = create(admin_client, quality="A", type="family")
     assert response.status_code == 409
-    assert "type" in response.get_json()["fields"] 
+    assert "name" in response.get_json()["fields"]
 
 
 # ------------------------------------------------------------------- Read/List
 def test_list_and_filters(admin_client):
-    create(admin_client, quality="B", type="double")                          # B2  
-    create(admin_client, quality="B", type="family", status="maintenance")    # B4  
-    create(admin_client, quality="A", type="single")                          # A1 
+    create(admin_client, name="201", quality="B", type="double")
+    create(admin_client, name="202", quality="B", type="family", status="maintenance")
+    create(admin_client, name="101", quality="A", type="single")
 
     assert admin_client.get("/api/rooms").get_json()["count"] == 3
-    assert admin_client.get("/api/rooms?q=a1").get_json()["count"] == 1  
+    assert admin_client.get("/api/rooms?q=101").get_json()["count"] == 1
     assert admin_client.get("/api/rooms?type=family").get_json()["count"] == 1
     assert admin_client.get("/api/rooms?quality=B").get_json()["count"] == 2 
     assert admin_client.get("/api/rooms?quality=A&type=single").get_json()["count"] == 1  
@@ -138,17 +140,19 @@ def test_update_room(admin_client):
     response = admin_client.put(f"/api/rooms/{room_id}", json=payload)
     body = response.get_json()
     assert response.status_code == 200
-    assert body["name"] == "A4"  # đổi quality/type -> tên + sức chứa tự đổi theo 
+    assert body["name"] == "201"
     assert body["capacity"] == 4 
     assert body["price_per_night"] == "1350000.50"
     assert body["status"] == "maintenance"  # thiếu status -> giữ nguyên
 
 
-def test_update_to_duplicate_room_class(admin_client):  
-    create(admin_client, quality="A", type="single") 
-    room_b = create(admin_client, quality="B", type="single").get_json()["id"]  
-    response = admin_client.put(f"/api/rooms/{room_b}", json={**VALID, "quality": "A", "type": "single"})  
+def test_update_to_duplicate_room_number(admin_client):
+    create(admin_client, quality="A", type="single")
+    room_b = create(admin_client, name="202", quality="B", type="single").get_json()["id"]
+    response = admin_client.put(f"/api/rooms/{room_b}", json=VALID)
     assert response.status_code == 409
+    assert "name" in response.get_json()["fields"]
+    assert admin_client.get(f"/api/rooms/{room_b}").get_json()["name"] == "202"
 
 
 def test_update_missing_room(admin_client):

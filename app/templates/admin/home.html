@@ -13,7 +13,7 @@
     {% for booking in bookings %}
       <details class="request">
         <summary>
-          <span><strong>Room name:</strong> {{ booking.room.name }} ({{ booking.room.quality_label }} · {{ booking.room.type|capitalize }})</span>
+          <span><strong>Room number:</strong> {{ booking.room.name }} ({{ booking.room.quality_label }} · {{ booking.room.type|capitalize }})</span>
           <span><strong>Customer name:</strong> {{ booking.customer_name }}</span>
           <span><strong>Phone:</strong> {{ booking.phone }}</span>
           <span><strong>Check-in:</strong> {{ booking.check_in.strftime("%d/%m/%Y") }}</span>

@@ -11,8 +11,8 @@
 
   <form id="filters" class="filters" role="search">
     <div class="field">
-      <label for="filter-q">Search by name</label>
-      <input id="filter-q" name="q" type="search">
+      <label for="filter-q">Search by room number</label>
+      <input id="filter-q" name="q" type="search" inputmode="numeric" placeholder="e.g. 101">
     </div>
     <div class="field">
       <label for="filter-quality">Quality</label>
@@ -44,7 +44,7 @@
       <thead>
         <tr>
           <th class="num">ID</th>
-          <th>Name</th>
+          <th>Room number</th>
           <th>Quality</th>
           <th>Type</th>
           <th class="num">Capacity</th>
@@ -65,9 +65,13 @@
     <h2 id="dialog-title">Add room</h2>
     <p id="form-banner" class="banner banner-error" role="alert" hidden></p>
 
-    <p class="helper-text">Room name is generated automatically: quality + capacity (e.g. A1 = VIP single, B4 = Standard family).</p>
-
     <div class="form-grid">
+      <div class="field span-6">
+        <label for="f-number">Room number</label>
+        <input id="f-number" name="name" type="text" inputmode="numeric" maxlength="3"
+               pattern="[1-9][0-9]{2}" placeholder="e.g. 101" required aria-describedby="room-number-error">
+        <p id="room-number-error" class="field-error" data-error-for="name" aria-live="polite"></p>
+      </div>
       <div class="field span-2">
         <label for="f-quality">Quality</label>
         <select id="f-quality" name="quality" required>

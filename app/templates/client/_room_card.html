@@ -1,7 +1,7 @@
 <a class="room-card" href="{{ url_for('customer.room_detail', room_id=room.id) }}">
   <div class="room-card-body">
     <p class="room-card-quality">{{ room.quality_label }}</p>
-    <h3 class="room-card-name">{{ room.name }}</h3>
+    <h3 class="room-card-name">Room {{ room.name }}</h3>
     <p class="room-card-meta">{{ room.type|capitalize }} · Up to {{ room.capacity }} guests</p>
   </div>
   <div class="room-card-footer">
